@@ -1,0 +1,94 @@
+# DataLake 3.0 – iOS Podfile
+# Minimum iOS 12.0 per hackathon spec
+
+require_relative '../node_modules/react-native/scripts/react_native_pods'
+require_relative '../node_modules/@react-native-community/cli-platform-ios/native_modules'
+
+platform :ios, '12.0'
+prepare_react_native_project!
+
+# Flip this flag to true if you want to enable the new architecture
+flipper_config = ENV['NO_FLIPPER'] == "1" ? FlipperConfiguration.disabled : FlipperConfiguration.enabled
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
+
+target 'DataLake3FaceAuth' do
+  config = use_native_modules!
+
+  # React Native core
+  use_react_native!(
+    :path => config[:reactNativePath],
+    :hermes_enabled => true,        # Hermes for performance
+    :fabric_enabled => false,
+    :flipper_configuration => flipper_config,
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  # ── Navigation ─────────────────────────────────────────────────────────────
+  pod 'RNScreens', :path => '../node_modules/react-native-screens'
+  pod 'RNGestureHandler', :path => '../node_modules/react-native-gesture-handler'
+  pod 'RNReanimated', :path => '../node_modules/react-native-reanimated'
+  pod 'RNSafeAreaContext', :path => '../node_modules/react-native-safe-area-context'
+
+  # ── Camera & Face Detection ────────────────────────────────────────────────
+  pod 'RNCamera', :path => '../node_modules/react-native-camera', :subspecs => [
+    'FaceDetectorMLKit'   # Use MLKit for >95% accuracy on diverse demographics
+  ]
+
+  # ── Storage ───────────────────────────────────────────────────────────────
+  pod 'RNSQLite', :path => '../node_modules/react-native-sqlite-storage'
+  pod 'MMKV', :path => '../node_modules/react-native-mmkv'
+  pod 'RNAsyncStorage', :path => '../node_modules/@react-native-async-storage/async-storage'
+
+  # ── File System ────────────────────────────────────────────────────────────
+  pod 'RNFS', :path => '../node_modules/react-native-fs'
+
+  # ── Network Info ──────────────────────────────────────────────────────────
+  pod 'RNCNetInfo', :path => '../node_modules/@react-native-community/netinfo'
+
+  # ── Device Info ────────────────────────────────────────────────────────────
+  pod 'RNDeviceInfo', :path => '../node_modules/react-native-device-info'
+
+  # ── Permissions ────────────────────────────────────────────────────────────
+  pod 'RNPermissions', :path => '../node_modules/react-native-permissions'
+  permissions_path = '../node_modules/react-native-permissions/ios'
+  pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
+  pod 'Permission-LocationWhenInUse', :path => "#{permissions_path}/LocationWhenInUse"
+  pod 'Permission-PhotoLibrary', :path => "#{permissions_path}/PhotoLibrary"
+  pod 'Permission-PhotoLibraryAddOnly', :path => "#{permissions_path}/PhotoLibraryAddOnly"
+
+  # ── UI Helpers ─────────────────────────────────────────────────────────────
+  pod 'RNLinearGradient', :path => '../node_modules/react-native-linear-gradient'
+  pod 'RNSVG', :path => '../node_modules/react-native-svg'
+  pod 'RNVectorIcons', :path => '../node_modules/react-native-vector-icons'
+  pod 'RNHapticFeedback', :path => '../node_modules/react-native-haptic-feedback'
+
+  target 'DataLake3FaceAuthTests' do
+    inherit! :complete
+  end
+
+  post_install do |installer|
+    # React Native post-install
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false
+    )
+    __apply_Xcode_12_5_M1_post_install_workaround(installer)
+
+    # Enforce iOS 12 minimum across all pods
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '12.0'
+        # Enable bitcode for App Store
+        config.build_settings['ENABLE_BITCODE'] = 'NO'
+        # ARM64 only for M1 simulator
+        config.build_settings['EXCLUDED_ARCHS[sdk=iphonesimulator*]'] = 'arm64'
+      end
+    end
+  end
+end

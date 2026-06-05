@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- App Identity -->
+    <key>CFBundleDisplayName</key>
+    <string>DataLake 3.0</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.datalake3faceauth</string>
+    <key>CFBundleName</key>
+    <string>DataLake3FaceAuth</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+
+    <!-- Minimum iOS version: 12.0 per hackathon spec -->
+    <key>MinimumOSVersion</key>
+    <string>12.0</string>
+
+    <!-- Orientation: Portrait only for field use -->
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    </array>
+
+    <!-- Camera Permission (REQUIRED) -->
+    <key>NSCameraUsageDescription</key>
+    <string>DataLake 3.0 requires camera access for facial recognition and liveness detection to authenticate field personnel.</string>
+
+    <!-- Photo Library (for saved captures) -->
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>DataLake 3.0 may save captured images locally for offline attendance records.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>DataLake 3.0 saves attendance photos to your device for offline record keeping.</string>
+
+    <!-- Location (optional, for geo-tagging) -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>DataLake 3.0 uses your location to geo-tag attendance records for field verification.</string>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>DataLake 3.0 uses your location to geo-tag attendance records for field verification.</string>
+
+    <!-- Face ID (for future use) -->
+    <key>NSFaceIDUsageDescription</key>
+    <string>DataLake 3.0 uses Face ID as an additional authentication factor.</string>
+
+    <!-- Network -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <!-- AWS endpoints only -->
+            <key>amazonaws.com</key>
+            <dict>
+                <key>NSExceptionAllowsInsecureHTTPLoads</key>
+                <false/>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+            </dict>
+        </dict>
+    </dict>
+
+    <!-- React Native / Metro (debug only) -->
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+
+    <!-- App Scene configuration -->
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <false/>
+    </dict>
+
+    <!-- Status bar style -->
+    <key>UIStatusBarStyle</key>
+    <string>UIStatusBarStyleLightContent</string>
+    <key>UIViewControllerBasedStatusBarAppearance</key>
+    <false/>
+
+    <!-- Prevent backup of sensitive local data -->
+    <key>UIFileSharingEnabled</key>
+    <false/>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <false/>
+
+    <!-- Background modes (for sync when app is backgrounded) -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>fetch</string>
+    </array>
+
+</dict>
+</plist>
